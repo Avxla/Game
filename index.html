@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Juego de Temperatura 🔥❄️</title>
+
+    <style>
+      
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+  
+         body {
+        margin: 0;
+        height: 100vh;
+        background: linear-gradient(270deg, rgba(0, 255, 255, 0.616), rgba(0, 0, 255, 0.685), rgba(255, 0, 255, 0.664));
+        background-size: 600% 600%;
+        animation: moverFondo 15s ease infinite;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: white;
+        font-family: 'Segoe UI', sans-serif;
+        text-shadow: 0 0 10px #0ff, 0 0 20px #0ff;
+    }
+
+    @keyframes moverFondo {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    h1 {
+        font-size: 3rem;
+        animation: brillo 2s infinite alternate;
+    }
+
+    @keyframes brillo {
+        from { text-shadow: 0 0 10px #0ff, 0 0 20px #0ff; }
+        to { text-shadow: 0 0 20px #f0f, 0 0 40px #0ff; }
+    }
+
+
+        .game-container {
+            width: 420px;
+            padding: 30px;
+            border-radius: 16px;
+            background: #02b3ff00;
+            box-shadow: 0 0 25px rgba(8, 8, 8, 0.253);
+            text-align: center;
+            transition: all 0.4s ease;
+        }
+
+        .game-container.hot {
+            box-shadow: 0 0 40px red;
+            border: 3px solid red;
+        }
+
+        .game-container.warm {
+            box-shadow: 0 0 40px orange;
+            border: 3px solid orange;
+        }
+
+        .game-container.cold {
+            box-shadow: 0 0 40px #00bfff;
+            border: 3px solid #00bfff;
+        }
+
+        .game-container.win {
+            box-shadow: 0 0 50px lime;
+            border: 3px solid lime;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
+        h1 {
+            margin-bottom: 10px;
+            font-size: 2rem;
+            color: #ffffffea;
+        }
+
+        .timer {
+            font-size: 1.5rem;
+            margin: 15px 0;
+            color: #000000;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            font-size: 1.2rem;
+            border-radius: 8px;
+            border: none;
+            outline: none;
+            text-align: center;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 15px;
+            padding: 12px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, hsla(0, 0%, 100%, 0), #ffffff00);
+            border: none;
+            border-radius: 8px;
+            box-shadow: 0 0 25px rgba(8, 8, 8, 0.253);
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+
+        button:disabled {
+            background: #333;
+            cursor: not-allowed;
+        }
+
+        .message {
+            margin-top: 15px;
+            font-size: 1.2rem;
+            min-height: 30px;
+        }
+
+        .attempts {
+            margin-top: 15px;
+            font-size: 0.95rem;
+            color: #ccc;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container" id="game">
+    <h1> Adivina el Número </h1>
+    <p>Del 1 al 100</p>
+
+    <input type="number" id="guessInput" placeholder="Ingresa un número" min="1" max="100">
+
+    <button id="guessBtn">Probar</button>
+
+    <div class="message" id="message"></div>
+
+    <div class="timer" id="timer"> 30</div>
+
+    <div class="attempts" id="attempts">
+        Intentos previos: -
+    </div>
+</div>
+
+<script>
+
+    const secretNumber = Math.floor(Math.random() * 100) + 1;
+    let timeLeft = 30;
+    let gameOver = false;
+    let attempts = [];
+
+    const timerEl = document.getElementById("timer");
+    const input = document.getElementById("guessInput");
+    const button = document.getElementById("guessBtn");
+    const message = document.getElementById("message");
+    const attemptsEl = document.getElementById("attempts");
+    const game = document.getElementById("game");
+
+    
+    const timer = setInterval(() => {
+        if (timeLeft <= 0) {
+            endGame(false);
+            return;
+        }
+        timeLeft--;
+        timerEl.textContent = " " + timeLeft;
+    }, 1000);
+
+    button.addEventListener("click", checkGuess);
+    input.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") checkGuess();
+    }
+  );
+
+
+    function checkGuess() {
+        if (gameOver) return;
+
+        const guess = Number(input.value);
+        input.value = "";
+
+        if (!guess || guess < 1 || guess > 100) {
+            message.textContent = "Ingresa un número válido (1 - 100)";
+            return;
+        }
+
+        if (attempts.includes(guess)) {
+            message.textContent = "Ya intentaste ese número";
+            return;
+        }
+
+        attempts.push(guess);
+        attemptsEl.textContent = "Intentos previos: " + attempts.join(" - ");
+
+        const distance = Math.abs(secretNumber - guess);
+
+        game.className = "game-container";
+
+        if (distance === 0) {
+            endGame(true);
+        } else if (distance <= 5) {
+            game.classList.add("hot");
+            message.textContent = "CALIENTE";
+        } else if (distance <= 15) {
+            game.classList.add("warm");
+            message.textContent = "TIBIO";
+        } else {
+            game.classList.add("cold");
+            message.textContent = "FRÍO";
+        }
+    }
+
+  
+    function endGame(win) {
+        gameOver = true;
+        clearInterval(timer);
+        button.disabled = true;
+        input.disabled = true;
+
+        if (win) {
+            game.className = "game-container win";
+            message.textContent = "GANASTE El número era " + secretNumber;
+        } else {
+            game.className = "game-container";
+            message.textContent = "Tiempo Agotado El número era " + secretNumber;
+        }
+    }
+</script>
+
+</body>
+</html>
